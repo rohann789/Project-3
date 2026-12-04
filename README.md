@@ -169,29 +169,60 @@ Specific moments from the project you can point to (facts from the repo):
 
 ## What we learned about using GenAI
 
-<!--
-TODO (team): write this in your own words. The rubric asks for:
-  - what the team got GenAI to do that it couldn't have done otherwise
-  - how the team's approach to GenAI shifted across all three projects,
-    drawing on each project's GenAI notes
-  - what went well and what went poorly
-  - Exceeds: show a prompt or output as evidence
+### What GenAI let us do that we couldn't have done otherwise
 
-Facts you can draw on:
-  - Claude (Claude Code) wrote TileDeque, the row/column helper, the model
-    and view tests, ConsoleView, undo, and drafts of this README, from our
-    spec and Test Plan. It checked its tests against a temporary GameModel
-    before Rohan's existed, and found that the spec contradicted itself
-    about invalid directions.
-  - ChatGPT helped write GameModel, GameController, and InputHandlerTest.
-  - Went poorly: GenAI-written code still needed checking. Examples: a
-    student.TestCase rule (no assertEquals on two Integer objects) failed
-    5 tests on the first run, and the endless-mode bugs were only found
-    by actually playing past a win.
-  - Evidence: the chat transcript PDFs ("Chat Transcript - Project 3")
-    show the exact prompts and outputs. Quote one short prompt and what
-    came back.
--->
+- **Build and test the model before the rest of the team's code existed.** Claude (Claude Code) wrote `TileDeque` and all of `GameModelTest` from our spec before Rohan had written `GameModel`. To check that the tests were right, it wrote a throwaway `GameModel` from the spec, ran all 58 tests against it, and then deleted it. That let the model, view and controller be built at the same time, as our integration plan wanted.
+- **Catch problems in our own spec.** While writing the tests, it noticed our spec contradicted itself: the Method Signatures section says `moveTiles("P")` returns false, but the Test Plan says it throws. We would likely have found that only when Rohan's code failed the tests.
+- **Check the real program, not just the code.** It played the game with scripted input, typing bad moves, U, and Y/N after a win. That's how we found that the first version of endless mode never accepted Y or N and crashed after a win, even though it compiled and looked fine.
+- **Grade our work against each rubric** before submitting, which caught things like a test file with stray lines that stopped the whole project compiling (D4).
+
+### How our approach shifted across the three projects
+
+| Project | How we used GenAI | What our GenAI notes said we learned |
+|---|---|---|
+| **Project 1** (Planner) | A chat assistant turned our test plan into JUnit tests. Debugging was "never handed to GenAI. We traced failures ourselves." | "Generated tests check what the code does, not what the spec says." A generated test for `cleanUpAssignments` passed while the code deleted unfinished work due today, which our spec said not to do. By the end we gave it "one of our own documents, like the test plan," asked "for one specific thing," and checked the result against the spec. |
+| **Project 2** (Chore Planner) | Used throughout: spec drafts, code, tests, and the README. | We checked every GenAI change ourselves: compiling with all warnings, running all 127 tests, and comparing scripted runs with the spec's examples. When a GenAI test expected the wrong value, we worked out the right answer by hand. |
+| **Project 3** (2048) | Some of us used a chat assistant (ChatGPT for `GameModel`, `GameController`, `InputHandlerTest`). Arrush used an **agent**, Claude Code, that works directly in our repo: it cloned the repos, wrote whole classes and tests, ran them, played the game, fixed bugs, and reviewed our work against each rubric. | For the first time we handed GenAI **debugging**, not just writing. That worked when we described the symptom and went badly when we told it what to do instead (see below). |
+
+The shift: in Project 1 GenAI wrote things and we checked them. In Project 3 it also ran and checked things itself. That made it much faster, but it also meant that **what it checked** mattered as much as what it wrote.
+
+### What went well
+
+- **Giving it our own documents.** The Project 1 lesson held up. Asking for one thing from our spec (`TileDeque`, then the Test Plan's tests) gave code that matched our signatures and passed on the first real `GameModel`.
+- **Making it prove things.** Every change was compiled with all warnings and run against the full test suite (113 tests now), and bigger changes were played in the real game.
+- **Transcripts as a record.** We exported the chat as PDFs, which made this section and our attribution table easy to write honestly.
+
+### What went poorly: the tests that "worked" but didn't
+
+From Nov 19 until Dec 3, **none of our JUnit tests ran in Eclipse.** Every test file showed an error on `import student.TestCase;`. The tests always passed when Claude ran them, so for two weeks we had two different answers to "do the tests work?"
+
+**What happened:**
+1. On Nov 19 the Eclipse project files were added to the repo for the first time. The `.classpath` Eclipse made used its own JUnit 3 library and was missing the **CS2-Support** project, which is where `student.TestCase` comes from.
+2. Arrush asked Claude to fix the tests:
+   > **Prompt:** "for the test cases, look at the other projects in documents/eclipse, and fix them"
+
+   The prompt didn't say what was wrong. Claude didn't ask; it picked the meaning it could check. It compared our tests with our CS2114 labs, found style differences, and rewrote all five test classes:
+   > **Output (excerpt):** "The labs share a consistent test style, and our tests break it in a few places … I'll rewrite all five test classes to match, keeping every test's logic the same."
+
+   It reported "all 112 still pass." That was true from the command line, where it put `student.jar` on the classpath itself. It never opened the project the way Eclipse does, so it never saw the real problem. The restyle was worth doing, but it didn't fix anything we could see.
+3. On Dec 3 Arrush described the **symptom** instead, with a screenshot of the red error marks:
+   > **Prompt:** "all the tests don't work in the project"
+
+   This time it compared our `.classpath` with Lab 08's and found the missing CS2-Support entry right away. **The fix was one line.**
+
+**What made it worse:** we had already solved this exact problem in Project 2. That project's README says to add the `CS2-Support` project under Build Path. Neither we nor the AI looked back at our own notes.
+
+**Smaller misses:**
+- Claude's first tests broke a `student.TestCase` rule (no `assertEquals` on two `Integer` objects), so 5 failed on the first run. It caught and fixed this itself.
+- It once said our compiled `.class` files were committed to the repo. They weren't, and it corrected itself in its next reply.
+- When asked to update the README for D4, it replaced a teammate's reflection with its own version. That's the kind of change we should approve as a group, not let GenAI make alone.
+
+### What we'd do differently
+
+- **Describe the symptom, not the fix.** "All the tests don't work" plus a screenshot found the bug in one step. "Fix the test cases" got a 1,000-line restyle that left the real bug in place for two weeks.
+- **Check in the environment we actually use.** "Passes in the terminal" isn't "passes in Eclipse." We should have run the tests in Eclipse ourselves after each GenAI change.
+- **Reuse our own notes.** Our earlier projects' READMEs and GenAI notes already had answers we went looking for again.
+- **Ask GenAI to ask.** When a request is vague, it should check what we mean before changing five files.
 
 ## Work Attribution
 
