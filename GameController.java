@@ -61,6 +61,19 @@ public class GameController {
 
         if (model.isWon()) {
             view.displayWin();
+            if(view.shouldContinue()) {
+                while (!model.isGameOver() ) {
+                    String input = view.getInput();
+
+                    // Stop if input has ended.
+                    if (input == null) {
+                    view.displayMessage("Game ended.");
+                    return;
+                    }
+
+                    processMove(input);
+                }
+            }
         }
         else if (model.isGameOver()) {
             view.displayGameOver();
