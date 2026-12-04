@@ -243,8 +243,8 @@ public class GameControllerTest
 
     // ----------------------------------------------------------
     /**
-     * Normal: a move that changes nothing doesn't redraw and shows a
-     * message instead.
+     * Normal: a move that changes nothing clears the screen and redraws the
+     * same board, with a message under it.
      */
     public void testUnsuccessfulMove()
     {
@@ -253,11 +253,43 @@ public class GameControllerTest
         controller.handleMove("A");
 
         assertEquals(1, model.moveCount);
-        assertEquals(0, view.boardCount);
-        assertEquals(0, view.scoreCount);
-        assertEquals(0, view.clearCount);
-        assertEquals("No tiles moved. Try another direction.",
-            view.lastMessage);
+        assertEquals(1, view.boardCount);
+        assertEquals(1, view.scoreCount);
+        assertEquals(1, view.clearCount);
+        assertEquals(GameController.NO_MOVE_MESSAGE, view.lastMessage);
+    }
+
+
+    // ----------------------------------------------------------
+    /**
+     * Bad input: an invalid command clears the screen and redraws the
+     * board with the error under it, so errors don't pile up.
+     */
+    public void testInvalidInputRedraws()
+    {
+        controller.processMove("x");
+
+        assertEquals(0, model.moveCount);
+        assertEquals(1, view.clearCount);
+        assertEquals(1, view.boardCount);
+        assertEquals(1, view.scoreCount);
+        assertEquals(GameController.INVALID_MESSAGE, view.lastMessage);
+    }
+
+
+    // ----------------------------------------------------------
+    /**
+     * Normal: the welcome message is shown under the first board instead
+     * of being cleared away before the player can read it.
+     */
+    public void testStartGameShowsWelcome()
+    {
+        view.nextInput = null;
+
+        controller.startGame();
+
+        assertEquals(GameController.WELCOME_MESSAGE, view.firstMessage);
+        assertEquals(1, view.clearCount);
     }
 
 
@@ -424,8 +456,8 @@ public class GameControllerTest
 
     // ----------------------------------------------------------
     /**
-     * Bad input: U with nothing to undo shows a message and doesn't
-     * redraw or crash.
+     * Bad input: U with nothing to undo redraws the same board with a
+     * message and doesn't crash.
      */
     public void testUndoNothingToUndo()
     {
@@ -434,8 +466,8 @@ public class GameControllerTest
         controller.processMove("U");
 
         assertEquals(1, model.undoCount);
-        assertEquals(0, view.boardCount);
-        assertEquals(0, view.clearCount);
+        assertEquals(1, view.boardCount);
+        assertEquals(1, view.clearCount);
         assertEquals(GameController.NOTHING_TO_UNDO_MESSAGE,
             view.lastMessage);
     }
@@ -727,6 +759,10 @@ public class GameControllerTest
          */
         private String lastMessage;
         /**
+         * first message passed to displayMessage()
+         */
+        private String firstMessage;
+        /**
          * value returned by the next getInput() call; null after that
          */
         private String nextInput;
@@ -830,6 +866,10 @@ public class GameControllerTest
         @Override
         public void displayMessage(String message)
         {
+            if (firstMessage == null)
+            {
+                firstMessage = message;
+            }
             lastMessage = message;
         }
 

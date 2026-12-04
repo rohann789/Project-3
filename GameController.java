@@ -19,6 +19,13 @@ public class GameController {
         "Endless mode: keep going until no moves are left!";
     /** Shown when the player chooses to stop after 2048. */
     public static final String THANKS_MESSAGE = "Thanks for playing!";
+    /** Shown under the first board of a new game. */
+    public static final String WELCOME_MESSAGE =
+        "Welcome to 2048! Use W, A, S, D to move tiles. "
+            + "Enter U to undo your last move.";
+    /** Shown when a move doesn't change the board. */
+    public static final String NO_MOVE_MESSAGE =
+        "No tiles moved. Try another direction.";
 
     private GameModel model;
     private ConsoleView view;
@@ -47,11 +54,7 @@ public class GameController {
     public void startGame() {
         model.initializeBoard();
 
-        view.displayMessage("Welcome to 2048!");
-        view.displayMessage(
-            "Use W, A, S, D to move tiles. Enter U to undo your last move.");
-
-        displayGame();
+        displayGame(WELCOME_MESSAGE);
 
         boolean keepPlayingAfterWin = false;
 
@@ -64,7 +67,7 @@ public class GameController {
                     return;
                 }
                 keepPlayingAfterWin = true;
-                view.displayMessage(ENDLESS_MESSAGE);
+                displayGame(ENDLESS_MESSAGE);
             }
 
             String input = view.getInput();
@@ -88,14 +91,15 @@ public class GameController {
     }
 
     /**
-     * Checks the player's input before
-     * passing it to the model.
+     * Checks the player's input before passing it to the model. Every
+     * command, valid or not, redraws the screen so the newest message
+     * always sits right under the current board.
      *
      * @param input the player's command
      */
     public void processMove(String input) {
         if (input == null) {
-            view.displayMessage("Invalid input.");
+            displayGame("Invalid input.");
             return;
         }
 
@@ -109,26 +113,26 @@ public class GameController {
             handleUndo();
         }
         else {
-            view.displayMessage(INVALID_MESSAGE);
+            displayGame(INVALID_MESSAGE);
         }
     }
 
     /**
-     * Undoes the last move and redraws the board, or tells the player
-     * there is nothing to undo.
+     * Undoes the last move and redraws the board, or redraws it with a
+     * message saying there is nothing to undo.
      */
     public void handleUndo() {
         if (model.undo()) {
-            displayGame();
+            displayGame(null);
         }
         else {
-            view.displayMessage(NOTHING_TO_UNDO_MESSAGE);
+            displayGame(NOTHING_TO_UNDO_MESSAGE);
         }
     }
 
     /**
-     * Moves the tiles and updates the screen
-     * if the board changed.
+     * Moves the tiles and redraws the screen. If the board didn't change,
+     * the redraw includes a message saying so.
      *
      * @param direction the movement direction
      */
@@ -136,20 +140,25 @@ public class GameController {
         boolean moved = model.moveTiles(direction);
 
         if (moved) {
-            displayGame();
+            displayGame(null);
         }
         else {
-            view.displayMessage(
-                "No tiles moved. Try another direction.");
+            displayGame(NO_MOVE_MESSAGE);
         }
     }
 
     /**
-     * Displays the current board and score.
+     * Clears the screen, then shows the current board, the score and,
+     * if there is one, a message underneath.
+     *
+     * @param message the message to show under the score, or null for none
      */
-    private void displayGame() {
+    private void displayGame(String message) {
         view.clearScreen();
         view.displayBoard(model.getBoard());
         view.displayScore(model.getScore());
+        if (message != null) {
+            view.displayMessage(message);
+        }
     }
 }

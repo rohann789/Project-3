@@ -15,8 +15,16 @@ public class ConsoleView
     private static final int SIZE = 4;
     /** Width of one cell; fits 2048 and larger tiles. */
     private static final int CELL_WIDTH = 6;
-    /** ANSI codes that move the cursor home and clear the screen. */
-    private static final String CLEAR_SCREEN = "\033[H\033[2J";
+    /**
+     * ANSI codes that move the cursor home, clear the screen and clear the
+     * scrollback, so old boards don't pile up above the new one.
+     */
+    private static final String CLEAR_SCREEN = "\033[H\033[2J\033[3J";
+    /**
+     * Blank lines printed first, for consoles that ignore ANSI codes (like
+     * Eclipse's), so the old board scrolls out of view.
+     */
+    private static final String BLANK_LINES = "\n".repeat(40);
 
     private final Scanner input;
 
@@ -165,10 +173,12 @@ public class ConsoleView
      * Clears the terminal so each new board replaces the old one instead
      * of printing under it. Uses ANSI escape codes, which work in macOS
      * Terminal, Linux and Windows Terminal. The Eclipse console ignores
-     * them, so there the board just prints below the old one.
+     * them, so blank lines are printed first to push the old board out of
+     * view there.
      */
     public void clearScreen()
     {
+        System.out.print(BLANK_LINES);
         System.out.print(CLEAR_SCREEN);
         System.out.flush();
     }

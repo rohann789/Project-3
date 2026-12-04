@@ -22,7 +22,7 @@ javac GameLauncher.java GameController.java GameModel.java TileDeque.java Consol
 java GameLauncher
 ```
 
-> The screen clears after each move in macOS Terminal, Linux and Windows Terminal. The Eclipse console ignores the clear code, so there each new board prints below the old one. Use a real terminal for the demo.
+> The screen clears after every command, so you only ever see the current board, the score and the latest message. This works in macOS Terminal, Linux and Windows Terminal. The Eclipse console ignores the clear code, so there blank lines push the old board out of view instead. Use a real terminal for the demo.
 
 ### Run the tests
 
@@ -42,10 +42,10 @@ java -cp .:path/to/student.jar org.junit.runner.JUnitCore TileDequeTest GameMode
 |---|---|---|
 | `TileDequeTest` | 39 | Every deque method (normal + bad input), merging from both ends, interleaved adds and removes, and the row/column helper in all four directions |
 | `GameModelTest` | 30 | Every Test Plan case, plus 8 tests for the undo feature's model methods (`undo()`, `canUndo()`) |
-| `GameControllerTest` | 30 | Input validation, moves, the game loop, undo, and endless mode, using a fake model and fake view |
+| `GameControllerTest` | 32 | Input validation, moves, the game loop, undo, and endless mode, using a fake model and fake view |
 | `ConsoleViewTest` | 14 | Board printing, messages, reading commands, and the keep-playing question, using hard-coded boards and fake input |
 
-`TileDequeTest` and `GameModelTest` test the model only: they never create a view, controller, or Scanner. **All 113 tests pass.**
+`TileDequeTest` and `GameModelTest` test the model only: they never create a view, controller, or Scanner. **All 115 tests pass.**
 
 ### Run the view on its own
 
@@ -135,7 +135,7 @@ Run `GameLauncher` in a real terminal (not Eclipse) so the screen clears. Every 
 | 0:00–0:30 | What we built and the MVC split, using the system diagram | <!-- TODO --> |
 | 0:30–1:00 | Bad input: `p`, an empty line and `wa` each show an error and don't change the board. A move that changes nothing doesn't add a tile. | <!-- TODO --> |
 | 1:00–1:40 | Normal play with merges and the score going up, then **undo**: U before any move says "Nothing to undo yet", then a merge and U puts the board, score and new tile back | <!-- TODO --> |
-| 1:40–2:20 | **Endless mode** and win/loss: reaching 2048 live takes too long, so run the JUnit tests (113 passing) and point at the win, endless-mode, and undo tests | <!-- TODO --> |
+| 1:40–2:20 | **Endless mode** and win/loss: reaching 2048 live takes too long, so run the JUnit tests (115 passing) and point at the win, endless-mode, and undo tests | <!-- TODO --> |
 | 2:20–3:00 | What went well, what we'd change, and what we learned about GenAI | <!-- TODO --> |
 
 ## What went well and what didn't
@@ -196,7 +196,7 @@ The shift: in Project 1 GenAI wrote things and we checked them. In Project 3 it 
 ### What went well
 
 - **Giving it our own documents.** The Project 1 lesson held up. Asking for one thing from our spec (`TileDeque`, then the Test Plan's tests) gave code that matched our signatures and passed on the first real `GameModel`.
-- **Making it prove things.** Every change was compiled with all warnings and run against the full test suite (113 tests now), and bigger changes were played in the real game.
+- **Making it prove things.** Every change was compiled with all warnings and run against the full test suite (115 tests now), and bigger changes were played in the real game.
 - **Transcripts as a record.** We exported the chat as PDFs, which made this section and our attribution table easy to write honestly.
 
 ### What went poorly: the tests that "worked" but didn't
