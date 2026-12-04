@@ -3,7 +3,7 @@
 
 A console version of 2048 built with MVC. The model (`GameModel` + `TileDeque`) handles the board and rules, the view (`ConsoleView`) prints the board and reads input, and the controller (`GameController`, started by `GameLauncher`) connects them. Each row or column is processed through a deque so the tiles closest to the direction of movement are handled first.
 
-**Controls:** W, A, S, D move the tiles (any capitalization). **U undoes your last move.** Press Enter after each command. When you reach 2048 you can choose to keep playing.
+**Controls:** W, A, S, D move the tiles (any capitalization). **U undoes your last move.** Press **R** to start a new game or **Q** to quit during play. Press Enter after each command. When you reach 2048 you can choose to keep playing.
 
 ## How to compile and run
 
@@ -43,10 +43,10 @@ java -cp .:path/to/student.jar org.junit.runner.JUnitCore TileDequeTest GameMode
 |---|---|---|
 | `TileDequeTest` | 39 | Every deque method (normal + bad input), merging from both ends, interleaved adds and removes, and the row/column helper in all four directions |
 | `GameModelTest` | 30 | Every Test Plan case, plus 8 tests for the undo feature's model methods (`undo()`, `canUndo()`) |
-| `GameControllerTest` | 32 | Input validation, moves, the game loop, undo, and endless mode, using a fake model and fake view |
+| `GameControllerTest` | 35 | Input validation, moves, the game loop, undo, endless mode, restart, and quit |
 | `ConsoleViewTest` | 14 | Board printing, messages, reading commands, and the keep-playing question, using hard-coded boards and fake input |
 
-`TileDequeTest` and `GameModelTest` test the model only: they never create a view, controller, or Scanner. **All 115 tests pass.**
+`TileDequeTest` and `GameModelTest` test the model only: they never create a view, controller, or Scanner. **All 118 tests pass.**
 
 ### Run the view on its own
 
@@ -62,7 +62,7 @@ A playable 4x4 2048 in the console:
 - **Tile spawning:** a 2 (90%) or 4 (10%) appears in a random empty cell after each move, but only if the move changed the board.
 - **Score:** each merge adds the new tile's value. The score shows under the board after every move.
 - **Win and loss:** reaching 2048 wins. The game is lost only when the board is full *and* no neighbors match.
-- **Bad input:** anything other than W, A, S, D or U is rejected with a message, including empty lines, extra characters and words like `undo`. The board doesn't change, and the game never crashes, even if the input stream ends.
+- **Bad input:** anything other than W, A, S, D, U, R or Q is rejected with a message, including empty lines, extra characters and words like `undo`. The board doesn't change, and the game never crashes, even if the input stream ends.
 
 **The queue:** `TileDeque` wraps an `ArrayDeque<Integer>`. For each move, `GameModel` loads every row or column into it (`loadLine`), merges from the front for A/W or from the back for D/S (`mergeTiles`), and writes it back to the board (`writeLine`). One helper handles all four directions.
 
@@ -113,7 +113,7 @@ The view and the model never talk directly: everything passes through `GameContr
 | Invalid directions | Method Signatures said `moveTiles("P")` returns false; the Test Plan said it throws | Throws `IllegalArgumentException` | The two sections disagreed. We followed the Test Plan, and the controller only ever passes valid directions. |
 | ConsoleView | `displayBoard`, `displayGameOver`, `displayWin`, `getInput`, `displayMessage` | All of those, plus `clearScreen()`, `displayScore(int)`, and `shouldContinue()` | Clearing the screen came from TA feedback, the class design said the view shows the score, and endless mode needed a Y/N question. |
 | GameModel | No undo | `undo()`, `canUndo()`, and undo history | The D4 change feature. |
-| GameController | Ends on a win | Asks "keep playing?" on the first win, and supports U | Endless mode and undo. |
+| GameController | Ends on a win | Asks "keep playing?" on the first win and supports U, R, and Q | Endless mode, undo, restart, and quit. |
 | No double merge | Revised Scope #4: a `justMerged` flag | The merge loop removes both tiles of a pair as soon as they merge | Same result without a flag, because a merged tile is never looked at again. |
 
 ### Stretch goals
@@ -123,7 +123,7 @@ The view and the model never talk directly: everything passes through `GameContr
 | Score display | ✅ **Reached.** Shown after every move. |
 | Undo | ✅ **Reached.** It was the D4 change feature. |
 | Endless mode | ✅ **Reached.** On the first win the game asks "Do you want to keep playing? (Y/N)". Y keeps going until no moves are left; N ends the game. |
-| Quit / new game | ❌ **Not reached.** The game ends when the input ends or the player stops after a win. `initializeBoard()` already resets everything, so this would be one more controller command. |
+| Quit / new game | ✅ **Reached.** During play, Q quits and R starts a new game. Restarting calls `initializeBoard()` to reset the board, score, and undo history. The new game offers endless mode on its first win. |
 | High score file | ❌ **Dropped.** Needs file I/O and error handling for little gameplay value. |
 | Replay | ❌ **Dropped.** Needs every move saved plus a playback screen; undo covers the useful part. |
 
@@ -137,13 +137,13 @@ Run `GameLauncher` in a real terminal (not Eclipse) so the screen clears. Every 
 | 0:15–0:35 | **What we built:** the MVP rules, especially "each tile merges once per move" (2 2 2 2 becomes 4 4, not 8) | Rohan |
 | 0:35–1:00 | **How the classes fit together:** the MVC diagram and what changed from our spec | Wyatt |
 | 1:00–1:20 | **Undo and endless mode:** real before/after output of U, and the endless-mode Scanner fix | Matthew |
-| 1:20–2:20 | **Live demo:** `p`, an empty line and `wa` each redraw the same board with an error. A move into a wall adds no tile. A few merges raise the score. U before any move says "Nothing to undo yet", then after a merge U puts the board, score and new tile back. Reaching 2048 live takes too long, so run the JUnit tests (115 passing) and point at the win, endless-mode and undo tests. | Rohan drives, the team narrates |
+| 1:20–2:20 | **Live demo:** Try `wa` to show an invalid command. Make a merge, undo it with U, restart with R, and quit with Q. Run the JUnit tests (118 passing) and point at the win, endless-mode, undo, restart, and quit tests. | Rohan drives, the team narrates |
 | 2:20–2:40 | **Looking back:** what went well, what cost us time, and what we'd change | Wyatt |
 | 2:40–3:00 | **GenAI:** why our tests failed in Eclipse and what the prompts taught us, then questions | Arrush |
 
 ## What went well and what didn't
 
-<!-- Drafted from our individual writeups (writeups/) and project history. TODO (Rohan, Wyatt): add your points once your writeups are in. -->
+Individual writeups by [Arrush](writeups/arrush.md), [Matthew](writeups/matthew.md), and [Rohan](writeups/rohan.md).
 
 ### What "separation of concerns" means to us now vs. Week 10
 
@@ -157,6 +157,7 @@ Now we think of it as **which class is allowed to know what**. `ConsoleView` nev
 - **The view could be tested alone.** `ConsoleViewDemo` and `ConsoleViewTest` use hard-coded boards, so the board's look was settled before the game could even run.
 - **The controller could be tested without playing.** `GameControllerTest` swaps in a `FakeModel` and `FakeView`, so we can test "reach 2048, then answer N" or "the input ends mid-game" in milliseconds, instead of playing to 2048 by hand.
 - **Undo was cheap.** Our D3 Next Steps predicted it would touch only `GameModel` and `GameController`, and leave `TileDeque` and `ConsoleView.displayBoard` alone. That's exactly what happened.
+- **Restart reused the model's setup.** The controller calls `initializeBoard()` to reset the board, score, and undo history. It resets its own endless-mode flag so the player can make that choice again after the next win.
 
 ### Where MVC felt like overhead, and how we handled it
 
@@ -199,7 +200,7 @@ The shift: in Project 1 GenAI wrote things and we checked them. In Project 3 it 
 ### What went well
 
 - **Giving it our own documents.** The Project 1 lesson held up. Asking for one thing from our spec (`TileDeque`, then the Test Plan's tests) gave code that matched our signatures and passed on the first real `GameModel`.
-- **Making it prove things.** Every change was compiled with all warnings and run against the full test suite (115 tests now), and bigger changes were played in the real game.
+- **Making it prove things.** All 118 tests passed after adding restart and quit. Scripted playthroughs through `GameLauncher` also covered a loss before 2048, a win followed by N, and a win followed by Y and an eventual loss in endless mode.
 - **Transcripts as a record.** We exported the chat as PDFs, which made this section and our attribution table easy to write honestly.
 
 ### What went poorly: the tests that "worked" but didn't
@@ -242,8 +243,8 @@ From Nov 19 until Dec 3, **none of our JUnit tests ran in Eclipse.** Every test 
 | `TileDequeTest.java` | Arrush | Wrote the Test Plan tests, the helper tests, and the interleaved add/remove tests; restyled to match our CS2114 labs | Written with Claude (Claude Code) |
 | `GameModel.java` | Rohan; Arrush (undo) | Rohan wrote the class from the Test Plan. Arrush added `undo()`, `canUndo()`, and the undo history in D4. | Rohan: help from ChatGPT. Arrush: undo written with Claude (Claude Code). |
 | `GameModelTest.java` | Arrush | Wrote the Test Plan tests and the undo tests; restyled to match our labs | Written with Claude (Claude Code) |
-| `GameController.java` | Rohan; Arrush (undo, endless-mode fix); Matthew (endless mode) | Rohan wrote the class. Arrush added undo in D4. Matthew added endless mode in D5, and Arrush restructured its game loop so the game asks once and shows game over at the end. | Rohan: help from ChatGPT. Arrush: written with Claude (Claude Code). <!-- TODO (Matthew): GenAI used for endless mode? --> |
-| `GameControllerTest.java` | Rohan; Arrush | Rohan wrote the tests with a fake model and view. Arrush fixed compile errors, added the undo and endless-mode tests, and restyled it to match our labs. | Rohan: <!-- TODO (Rohan): GenAI used? --> Arrush: written with Claude (Claude Code). |
+| `GameController.java` | Rohan (original controller, restart, quit); Arrush (undo, endless-mode fix); Matthew (endless mode) | Rohan wrote the class. Arrush added undo in D4. Matthew added endless mode in D5, and Arrush restructured its game loop so the game asks once and shows game over at the end. Rohan added R and Q with Codex. | Rohan: ChatGPT assistance with the original controller and Codex for restart and quit. Arrush: written with Claude (Claude Code). <!-- TODO (Matthew): GenAI used for endless mode? --> |
+| `GameControllerTest.java` | Rohan; Arrush | Rohan wrote the original tests with a fake model and view. Arrush fixed compile errors, added the undo and endless-mode tests, and restyled it to match our labs. Rohan added restart and quit coverage with Codex. | Codex added the restart and quit tests at Rohan's direction. Arrush's tests were written with Claude (Claude Code). |
 | `ConsoleView.java` | Arrush, for Wyatt's part; Matthew (endless mode) | Written for Wyatt's part of the plan. Matthew added `shouldContinue()` in D5; Arrush fixed it to compare strings with `.equals` and reuse the view's Scanner. | Written with Claude (Claude Code). <!-- TODO (Wyatt): add if you reviewed or revised it --> |
 | `ConsoleViewTest.java` | Arrush, for Wyatt's part | Written for Wyatt's part; Arrush added the `shouldContinue()` tests in D5 | Written with Claude (Claude Code) |
 | `ConsoleViewDemo.java` | Arrush, for Wyatt's part | Written for Wyatt's part of the plan | Written with Claude (Claude Code) |
@@ -251,4 +252,4 @@ From Nov 19 until Dec 3, **none of our JUnit tests ran in Eclipse.** Every test 
 | `README.md` | Arrush; Matthew; team | Arrush drafted it and wrote the D4 and D5 build sections. Matthew wrote the first D4 reflection and demo plan. The team wrote the D5 reflections. | Arrush's parts drafted with Claude (Claude Code), then edited |
 | *(removed)* `InputHandler.java`, `InputHandlerTest.java` | Matthew | Matthew wrote them, then removed them in D5 because the controller does all validation | InputHandler: no GenAI. InputHandlerTest: written by ChatGPT. |
 
-**GenAI since D4:** Claude (Claude Code) was used to build undo, fix the endless-mode bugs, write the new tests, restyle the tests to match our CS2114 labs, and draft this README. Every change was compiled and run against the full test suite, and the game was played past a win, before committing. <!-- TODO: add any other GenAI use by teammates since D4. -->
+**GenAI since D4:** Claude (Claude Code) was used to build undo, fix the endless-mode bugs, write tests, restyle the tests to match our CS2114 labs, and draft this README. Rohan used Codex to add restart and quit, update the console prompts, add tests, and run scripted playthroughs. <!-- TODO: add any other GenAI use by teammates since D4. -->

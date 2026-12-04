@@ -8,21 +8,22 @@
  */
 public class GameController {
 
-    /** Shown when the player types something other than W, A, S, D, or U. */
+    /** Shown when the player types an unrecognized command. */
     public static final String INVALID_MESSAGE =
-        "Invalid move. Please enter W, A, S, D, or U to undo.";
+        "Invalid command. Use W, A, S, D to move, U to undo, "
+            + "R to restart, or Q to quit.";
     /** Shown when the player presses U before making any move. */
     public static final String NOTHING_TO_UNDO_MESSAGE =
         "Nothing to undo yet.";
     /** Shown when the player chooses to keep playing after 2048. */
     public static final String ENDLESS_MESSAGE =
         "Endless mode: keep going until no moves are left!";
-    /** Shown when the player chooses to stop after 2048. */
+    /** Shown when the player quits or chooses to stop after 2048. */
     public static final String THANKS_MESSAGE = "Thanks for playing!";
     /** Shown under the first board of a new game. */
     public static final String WELCOME_MESSAGE =
         "Welcome to 2048! Use W, A, S, D to move tiles. "
-            + "Enter U to undo your last move.";
+            + "Enter U to undo, R to restart, or Q to quit.";
     /** Shown when a move doesn't change the board. */
     public static final String NO_MOVE_MESSAGE =
         "No tiles moved. Try another direction.";
@@ -47,14 +48,12 @@ public class GameController {
     }
 
     /**
-     * Starts the game and keeps running until the player loses, the input
-     * ends, or the player wins and chooses to stop. When the player first
-     * reaches 2048 they are asked whether to keep playing (endless mode).
+     * Starts the game and keeps running until the player loses, quits,
+     * runs out of input, or wins and chooses to stop. The player can
+     * restart during play. Each game offers endless mode on its first win.
      */
     public void startGame() {
-        model.initializeBoard();
-
-        displayGame(WELCOME_MESSAGE);
+        resetGame();
 
         boolean keepPlayingAfterWin = false;
 
@@ -78,7 +77,18 @@ public class GameController {
                 return;
             }
 
-            processMove(input);
+            String command = input.trim();
+            if (command.equalsIgnoreCase("Q")) {
+                view.displayMessage(THANKS_MESSAGE);
+                return;
+            }
+            if (command.equalsIgnoreCase("R")) {
+                resetGame();
+                keepPlayingAfterWin = false;
+            }
+            else {
+                processMove(command);
+            }
         }
 
         // A winning move can also fill the board; show the win in that case.
@@ -88,6 +98,14 @@ public class GameController {
         else {
             view.displayGameOver();
         }
+    }
+
+    /**
+     * Resets the model and displays the starting board and controls.
+     */
+    private void resetGame() {
+        model.initializeBoard();
+        displayGame(WELCOME_MESSAGE);
     }
 
     /**

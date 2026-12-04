@@ -205,6 +205,8 @@ public class ConsoleViewTest
         assertEquals("D", view.getInput());
         assertTrue(printed().contains("W/A/S/D"));
         assertTrue(printed().contains("U to undo"));
+        assertTrue(printed().contains("R to restart"));
+        assertTrue(printed().contains("Q to quit"));
     }
 
 

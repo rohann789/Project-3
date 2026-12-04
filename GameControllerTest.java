@@ -1,3 +1,6 @@
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Random;
 import student.TestCase;
 
 // -------------------------------------------------------------------------
@@ -587,6 +590,94 @@ public class GameControllerTest
     }
 
 
+    // ----------------------------------------------------------
+    /**
+     * Normal: restart redraws a fresh board and clears score and undo history.
+     */
+    public void testRestartDuringGame()
+    {
+        int[][] start = new int[4][4];
+        start[0] = new int[] { 2, 2, 0, 0 };
+        GameModel game = new GameModel(start, new Random(1))
+        {
+            private boolean started;
+
+            @Override
+            public void initializeBoard()
+            {
+                if (started)
+                {
+                    super.initializeBoard();
+                }
+                started = true;
+            }
+        };
+        controller = new GameController(game, view);
+        view.nextInput = "A";
+        view.remainingInputs.addAll(Arrays.asList("  r  ", "U"));
+
+        controller.startGame();
+
+        assertEquals(4, view.highestScore);
+        assertEquals(0, view.lastScore);
+        assertFalse(game.canUndo());
+        assertEquals(4, view.boardCount);
+        int tiles = 0;
+        for (int[] row : game.getBoard())
+        {
+            for (int tile : row)
+            {
+                if (tile != 0)
+                {
+                    tiles++;
+                }
+            }
+        }
+        assertEquals(2, tiles);
+        assertEquals("Game ended.", view.lastMessage);
+    }
+
+
+    // ----------------------------------------------------------
+    /**
+     * Normal: quitting ends the game before any remaining commands run.
+     */
+    public void testQuitDuringGame()
+    {
+        view.nextInput = "  q  ";
+        view.remainingInputs.add("W");
+
+        controller.startGame();
+
+        assertEquals(1, view.inputCount);
+        assertEquals(0, model.moveCount);
+        assertEquals(0, view.gameOverCount);
+        assertEquals(GameController.THANKS_MESSAGE, view.lastMessage);
+    }
+
+
+    // ----------------------------------------------------------
+    /**
+     * Normal: a new win after restarting offers endless mode again.
+     */
+    public void testRestartInEndlessMode()
+    {
+        model.won = true;
+        model.winAfterMove = true;
+        view.continueResult = true;
+        view.nextInput = "R";
+        view.remainingInputs.addAll(Arrays.asList("W", "Q"));
+
+        controller.startGame();
+
+        assertEquals(2, model.initializeCount);
+        assertEquals(1, model.moveCount);
+        assertEquals(2, view.winCount);
+        assertEquals(2, view.continueCount);
+        assertEquals(GameController.THANKS_MESSAGE, view.lastMessage);
+    }
+
+
     // -------------------------------------------------------------------------
     /**
      * Fake model used to control test outcomes. It records what the
@@ -599,6 +690,10 @@ public class GameControllerTest
          * whether initializeBoard() was called
          */
         private boolean initialized;
+        /**
+         * number of times initializeBoard() was called
+         */
+        private int initializeCount;
         /**
          * value returned by isWon()
          */
@@ -647,7 +742,14 @@ public class GameControllerTest
         @Override
         public void initializeBoard()
         {
+            // Keep the initial flags configured by the test at startup.
+            if (initialized)
+            {
+                won = false;
+                gameOver = false;
+            }
             initialized = true;
+            initializeCount++;
         }
 
 
@@ -763,9 +865,14 @@ public class GameControllerTest
          */
         private String firstMessage;
         /**
-         * value returned by the next getInput() call; null after that
+         * first command returned by getInput()
          */
         private String nextInput;
+        /**
+         * commands returned after nextInput
+         */
+        private ArrayDeque<String> remainingInputs =
+            new ArrayDeque<String>();
         /**
          * number of times displayBoard() was called
          */
@@ -794,6 +901,10 @@ public class GameControllerTest
          * last score passed to displayScore()
          */
         private int lastScore;
+        /**
+         * highest score passed to displayScore()
+         */
+        private int highestScore;
         /**
          * value returned by shouldContinue()
          */
@@ -842,6 +953,7 @@ public class GameControllerTest
         {
             scoreCount++;
             lastScore = score;
+            highestScore = Math.max(highestScore, score);
         }
 
 
@@ -898,7 +1010,7 @@ public class GameControllerTest
 
         // ----------------------------------------------------------
         /**
-         * Returns nextInput once, then null so the game loop ends.
+         * Returns the next scripted command, or null when input ends.
          *
          * @return the fake input
          */
@@ -908,7 +1020,7 @@ public class GameControllerTest
             inputCount++;
 
             String result = nextInput;
-            nextInput = null;
+            nextInput = remainingInputs.poll();
             return result;
         }
     }

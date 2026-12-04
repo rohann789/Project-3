@@ -108,7 +108,8 @@ public class ConsoleView
      */
     public String getInput()
     {
-        System.out.print("Enter a move (W/A/S/D, U to undo): ");
+        System.out.print(
+            "Enter a command (W/A/S/D, U to undo, R to restart, Q to quit): ");
         if (!input.hasNextLine())
         {
             System.out.println();
