@@ -140,32 +140,39 @@ Run `GameLauncher` in a real terminal (not Eclipse) so the screen clears. Every 
 
 ## What went well and what didn't
 
-<!--
-TODO (team): write this in your own words. The rubric asks for:
-  - what "separation of concerns" means to the team now vs. Week 10
-  - where keeping the model and view apart paid off
-  - where MVC felt like overhead, and how the team handled it
-  - what adding the D4 feature (undo) revealed about the design, and what you'd draw differently
-  - Exceeds: point to specific classes or moments (examples below)
+<!-- Drafted from our individual writeups (writeups/) and project history. TODO (Rohan, Wyatt): add your points once your writeups are in. -->
 
-Specific moments from the project you can point to (facts from the repo):
-  - The model and its 69 tests were written and passing before any view or
-    controller existed. GameModelTest never creates a view or Scanner.
-  - GameControllerTest tests the controller with a FakeModel and FakeView,
-    so controller bugs could be found without playing the game.
-  - Undo only touched GameModel and GameController. TileDeque and
-    ConsoleView.displayBoard didn't change, as the D3 plan predicted.
-  - Overhead: the D2 spec had both InputHandler and ConsoleView.getInput()
-    reading input. InputHandler ended up unused and was removed in D5.
-  - Overhead: endless mode's first version created a second Scanner in the
-    view, which swallowed the player's input and crashed the game after a
-    win. It also broke two controller tests, because the FakeView had no
-    shouldContinue(). Fixed by reusing the view's one Scanner.
-  - Surprise in D4: the controller tests compared error messages word for
-    word, so changing one message broke them. The messages became constants.
-  - What we'd draw differently: keep board + score in one GameState object,
-    so undo is one stack instead of two and "new game" is one assignment.
--->
+### What "separation of concerns" means to us now vs. Week 10
+
+In Week 10, our spec described MVC as a pipeline: the model does "the queue and complicated movement logic … in the background," and the view gets "the ASCII version of the updated board state." Separation of concerns meant **which class does which job**, and our class design said each class "will have 1 overall task." Not everyone was even there yet: Matthew wrote that at the start he "had no idea what an MVC even was or did."
+
+Now we think of it as **which class is allowed to know what**. `ConsoleView` never holds the board; it prints whatever copy `GameController` hands it. `GameModel` never reads input or prints. `getBoard()` returns a copy, so nothing outside the model can change the board by accident. Most of our bugs and fixes in this project came from someone crossing one of those lines, or from a line we hadn't drawn clearly.
+
+### Where keeping the model and view apart paid off
+
+- **We built in parallel, as the integration plan said.** `TileDeque` and the model tests (69 of them) passed before `GameModel`, `ConsoleView` or `GameController` existed. `GameModelTest` builds every board with `GameModel(int[][] startBoard, Random rng)` and a fixed seed, so it never needs a screen or a keyboard. When Rohan's `GameModel` landed in D3, it plugged straight into tests that were already waiting for it.
+- **The view could be tested alone.** `ConsoleViewDemo` and `ConsoleViewTest` use hard-coded boards, so the board's look was settled before the game could even run.
+- **The controller could be tested without playing.** `GameControllerTest` swaps in a `FakeModel` and `FakeView`, so we can test "reach 2048, then answer N" or "the input ends mid-game" in milliseconds, instead of playing to 2048 by hand.
+- **Undo was cheap.** Our D3 Next Steps predicted it would touch only `GameModel` and `GameController`, and leave `TileDeque` and `ConsoleView.displayBoard` alone. That's exactly what happened.
+
+### Where MVC felt like overhead, and how we handled it
+
+- **Two classes for one job.** The D2 spec had both `InputHandler` and `ConsoleView.getInput()` reading input. Once `GameController.processMove()` validated every command, `InputHandler` had nothing left to do, and it crashed when the input ended. Matthew, who wrote it, removed it and its tests in D5. Keeping validation in one place made U and Y/N one-line additions.
+- **Asking a question takes three classes.** Endless mode needs the player's answer after a win. Matthew's first instinct was a model method, but he "was pretty sure you aren’t supposed to use the model to get input." The question moved to the view as `shouldContinue()`. Its first version made its own `Scanner`, though, which fought the view's existing one for the player's input and crashed the game after a win. We fixed it by giving the view exactly one `Scanner`. In other words, we drew the boundary *inside* the view too.
+- **Tests that knew too much.** The controller tests checked error messages word for word, so when undo changed the invalid-input message in D4, they broke. We moved the messages into constants (`GameController.INVALID_MESSAGE`, `NOTHING_TO_UNDO_MESSAGE`) that the controller and tests share.
+- **Fakes that inherited too much.** `FakeModel` and `FakeView` *extend* the real classes, so any method a fake doesn't override runs the real code. When endless mode added `shouldContinue()` to `ConsoleView`, the fake view didn't override it. Two controller tests then tried to read the real keyboard and failed. We added the override, but the real lesson is about the design (below).
+- **Private methods made public for testing.** Our spec said `processMove` and `handleMove` would be private. They're public so the controller tests can call them directly, which makes the controller's surface bigger than it needs to be.
+
+### What adding undo revealed, and what we'd draw differently
+
+Undo showed that our model's state is **spread across fields**. The board and the score are separate, so undo needed two stacks that must always stay in step, and `initializeBoard()` has to reset both. Endless mode showed the same thing in the controller: "has the player already chosen to keep playing?" is game state, but it ended up as a local flag in `startGame()`'s loop. "Ask once after the first win" and "a winning move that also fills the board" are rules that belong to neither the model nor the view.
+
+If we drew the system diagram again, we would:
+
+1. **Put the game's state in one object.** A small `GameState` (board + score) would make undo a single stack, "new game" one assignment, and save/load possible later.
+2. **Put the "won, now keep playing?" rule in the model.** A `GameModel.continueAfterWin()` would make the controller's loop a simple "until game over," and the model tests could cover it.
+3. **Give the model and view interfaces.** If `GameController` used a `Game` interface and a `GameView` interface, the test fakes would implement them instead of extending the real classes. A fake missing a method would then fail to compile, instead of quietly running real keyboard code.
+4. **Keep `TileDeque` about tiles only.** The row/column helper lives in `TileDeque` so it could be tested before `GameModel` existed. That means the deque knows about whole boards and W/A/S/D. It belongs in `GameModel`.
 
 ## What we learned about using GenAI
 
