@@ -14,6 +14,11 @@ public class GameController {
     /** Shown when the player presses U before making any move. */
     public static final String NOTHING_TO_UNDO_MESSAGE =
         "Nothing to undo yet.";
+    /** Shown when the player chooses to keep playing after 2048. */
+    public static final String ENDLESS_MESSAGE =
+        "Endless mode: keep going until no moves are left!";
+    /** Shown when the player chooses to stop after 2048. */
+    public static final String THANKS_MESSAGE = "Thanks for playing!";
 
     private GameModel model;
     private ConsoleView view;
@@ -35,8 +40,9 @@ public class GameController {
     }
 
     /**
-     * Starts the game and keeps running
-     * until the player wins or loses.
+     * Starts the game and keeps running until the player loses, the input
+     * ends, or the player wins and chooses to stop. When the player first
+     * reaches 2048 they are asked whether to keep playing (endless mode).
      */
     public void startGame() {
         model.initializeBoard();
@@ -47,7 +53,20 @@ public class GameController {
 
         displayGame();
 
-        while (!model.isGameOver() && !model.isWon()) {
+        boolean keepPlayingAfterWin = false;
+
+        while (!model.isGameOver()) {
+            // Ask only once, the first time the player reaches 2048.
+            if (model.isWon() && !keepPlayingAfterWin) {
+                view.displayWin();
+                if (!view.shouldContinue()) {
+                    view.displayMessage(THANKS_MESSAGE);
+                    return;
+                }
+                keepPlayingAfterWin = true;
+                view.displayMessage(ENDLESS_MESSAGE);
+            }
+
             String input = view.getInput();
 
             // Stop if input has ended.
@@ -59,23 +78,11 @@ public class GameController {
             processMove(input);
         }
 
-        if (model.isWon()) {
+        // A winning move can also fill the board; show the win in that case.
+        if (model.isWon() && !keepPlayingAfterWin) {
             view.displayWin();
-            if(view.shouldContinue()) {
-                while (!model.isGameOver() ) {
-                    String input = view.getInput();
-
-                    // Stop if input has ended.
-                    if (input == null) {
-                    view.displayMessage("Game ended.");
-                    return;
-                    }
-
-                    processMove(input);
-                }
-            }
         }
-        else if (model.isGameOver()) {
+        else {
             view.displayGameOver();
         }
     }

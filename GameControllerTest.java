@@ -475,6 +475,86 @@ public class GameControllerTest
     }
 
 
+    // ----------------------------------------------------------
+    /**
+     * Normal: after a win, answering N ends the game with a thank-you
+     * message and no more input is read.
+     */
+    public void testWinThenStop()
+    {
+        model.won = true;
+        view.continueResult = false;
+
+        controller.startGame();
+
+        assertEquals(1, view.winCount);
+        assertEquals(1, view.continueCount);
+        assertEquals(0, view.inputCount);
+        assertEquals(0, view.gameOverCount);
+        assertEquals(GameController.THANKS_MESSAGE, view.lastMessage);
+    }
+
+
+    // ----------------------------------------------------------
+    /**
+     * Normal: after a win, answering Y keeps the game going (endless
+     * mode) until no moves are left, then shows game over.
+     */
+    public void testWinThenKeepPlaying()
+    {
+        model.won = true;
+        view.continueResult = true;
+        view.nextInput = "a";
+        model.endAfterMove = true;
+
+        controller.startGame();
+
+        assertEquals(1, view.winCount);
+        assertEquals(1, view.continueCount);
+        assertEquals(1, model.moveCount);
+        assertEquals(1, view.gameOverCount);
+    }
+
+
+    // ----------------------------------------------------------
+    /**
+     * Normal: in endless mode the player is asked to continue only once,
+     * not again after every move.
+     */
+    public void testKeepPlayingAsksOnce()
+    {
+        model.won = true;
+        view.continueResult = true;
+        view.nextInput = "a";
+
+        controller.startGame();
+
+        assertEquals(1, view.continueCount);
+        assertEquals(1, view.winCount);
+        assertEquals(1, model.moveCount);
+        assertEquals("Game ended.", view.lastMessage);
+    }
+
+
+    // ----------------------------------------------------------
+    /**
+     * Normal: a move that wins and also fills the board shows the win
+     * message, not game over, and doesn't ask to continue.
+     */
+    public void testWinAndGameOverSameMove()
+    {
+        view.nextInput = "W";
+        model.winAfterMove = true;
+        model.endAfterMove = true;
+
+        controller.startGame();
+
+        assertEquals(1, view.winCount);
+        assertEquals(0, view.gameOverCount);
+        assertEquals(0, view.continueCount);
+    }
+
+
     // -------------------------------------------------------------------------
     /**
      * Fake model used to control test outcomes. It records what the
@@ -678,6 +758,27 @@ public class GameControllerTest
          * last score passed to displayScore()
          */
         private int lastScore;
+        /**
+         * value returned by shouldContinue()
+         */
+        private boolean continueResult;
+        /**
+         * number of times shouldContinue() was called
+         */
+        private int continueCount;
+
+        // ----------------------------------------------------------
+        /**
+         * Counts the question and returns continueResult.
+         *
+         * @return continueResult
+         */
+        @Override
+        public boolean shouldContinue()
+        {
+            continueCount++;
+            return continueResult;
+        }
 
         // ----------------------------------------------------------
         /**

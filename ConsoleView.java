@@ -128,15 +128,35 @@ public class ConsoleView
         System.out.println(message);
     }
 
-    public boolean shouldContinue() {
-        Scanner scan = new Scanner(System.in);
-        String input = "";
-        while (input != "Y" && input != "N") {
-            System.out.print("Do you want to continue? (Y/N): ");
-            input = scan.nextLine().toUpperCase();
+    // ----------------------------------------------------------
+    /**
+     * Asks the player whether to keep playing after reaching 2048, and
+     * asks again until they answer Y or N (any capitalization).
+     *
+     * @return true if the player answered Y, false if they answered N or
+     *         the input stream ended
+     */
+    public boolean shouldContinue()
+    {
+        while (true)
+        {
+            System.out.print("Do you want to keep playing? (Y/N): ");
+            if (!input.hasNextLine())
+            {
+                System.out.println();
+                return false;
+            }
+            String answer = input.nextLine().trim().toUpperCase();
+            if (answer.equals("Y"))
+            {
+                return true;
+            }
+            if (answer.equals("N"))
+            {
+                return false;
+            }
+            System.out.println("Please enter Y or N.");
         }
-        boolean returner = input.equals("Y");
-        return returner;
     }
 
 

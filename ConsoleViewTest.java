@@ -219,4 +219,63 @@ public class ConsoleViewTest
         view = new ConsoleView();
         assertNull(view.getInput());
     }
+
+
+    // ----------------------------------------------------------
+    /**
+     * Normal: shouldContinue() returns true for Y and false for N, in any
+     * capitalization.
+     */
+    public void testShouldContinue()
+    {
+        setSystemIn("y\nN\n Y \nn\n");
+        view = new ConsoleView();
+        assertTrue(view.shouldContinue());
+        assertFalse(view.shouldContinue());
+        assertTrue(view.shouldContinue());
+        assertFalse(view.shouldContinue());
+        assertTrue(printed().contains("(Y/N)"));
+    }
+
+
+    // ----------------------------------------------------------
+    /**
+     * Bad input: anything other than Y or N is rejected with a message,
+     * and the view asks again.
+     */
+    public void testShouldContinueInvalidThenValid()
+    {
+        setSystemIn("maybe\n\nyes\nY\n");
+        view = new ConsoleView();
+        assertTrue(view.shouldContinue());
+        assertTrue(printed().contains("Please enter Y or N."));
+    }
+
+
+    // ----------------------------------------------------------
+    /**
+     * Bad input: when the input stream ends, shouldContinue() returns
+     * false instead of crashing.
+     */
+    public void testShouldContinueEndOfStream()
+    {
+        setSystemIn("maybe\n");
+        view = new ConsoleView();
+        assertFalse(view.shouldContinue());
+    }
+
+
+    // ----------------------------------------------------------
+    /**
+     * Normal: getInput() and shouldContinue() read from the same input,
+     * so lines typed for one aren't lost by the other.
+     */
+    public void testInputAndContinueShareInput()
+    {
+        setSystemIn("w\ny\nd\n");
+        view = new ConsoleView();
+        assertEquals("w", view.getInput());
+        assertTrue(view.shouldContinue());
+        assertEquals("d", view.getInput());
+    }
 }
