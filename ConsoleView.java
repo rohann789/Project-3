@@ -128,6 +128,17 @@ public class ConsoleView
         System.out.println(message);
     }
 
+    public boolean shouldContinue() {
+        Scanner scan = new Scanner(System.in);
+        String input = "";
+        while (input != "Y" && input != "N") {
+            System.out.print("Do you want to continue? (Y/N): ");
+            input = scan.nextLine().toUpperCase();
+        }
+        boolean returner = input.equals("Y");
+        return returner;
+    }
+
 
     // ----------------------------------------------------------
     /**
