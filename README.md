@@ -1,5 +1,6 @@
 # Project 3 — 2048 (Group 51)
 
+
 A console version of 2048 built with MVC. The model (`GameModel` + `TileDeque`) handles the board and rules, the view (`ConsoleView`) prints the board and reads input, and the controller (`GameController`, started by `GameLauncher`) connects them. Each row or column is processed through a deque so the tiles closest to the direction of movement are handled first.
 
 **Controls:** W, A, S, D move the tiles (any capitalization). **U undoes your last move.** Press Enter after each command. When you reach 2048 you can choose to keep playing.
