@@ -128,7 +128,7 @@ The view and the model never talk directly: everything passes through `GameContr
 
 ## The 3-minute lightning demo
 
-Run `GameLauncher` in a real terminal (not Eclipse) so the screen clears. Every member speaks at least once. The rows follow our slide deck, one slide per row.
+Run `GameLauncher` in a real terminal (not Eclipse) so the screen clears. Every member speaks at least once. The rows follow our slide deck ([slides/Group51-Lightning-Demo.pdf](slides/Group51-Lightning-Demo.pdf)), one slide per row.
 
 | Time | What we show | Speaker |
 |---|---|---|
