@@ -128,15 +128,17 @@ The view and the model never talk directly: everything passes through `GameContr
 
 ## The 3-minute lightning demo
 
-Run `GameLauncher` in a real terminal (not Eclipse) so the screen clears. Every member speaks at least once.
+Run `GameLauncher` in a real terminal (not Eclipse) so the screen clears. Every member speaks at least once. The rows follow our slide deck, one slide per row.
 
 | Time | What we show | Speaker |
 |---|---|---|
-| 0:00–0:30 | What we built and the MVC split, using the system diagram | <!-- TODO --> |
-| 0:30–1:00 | Bad input: `p`, an empty line and `wa` each show an error and don't change the board. A move that changes nothing doesn't add a tile. | <!-- TODO --> |
-| 1:00–1:40 | Normal play with merges and the score going up, then **undo**: U before any move says "Nothing to undo yet", then a merge and U puts the board, score and new tile back | <!-- TODO --> |
-| 1:40–2:20 | **Endless mode** and win/loss: reaching 2048 live takes too long, so run the JUnit tests (115 passing) and point at the win, endless-mode, and undo tests | <!-- TODO --> |
-| 2:20–3:00 | What went well, what we'd change, and what we learned about GenAI | <!-- TODO --> |
+| 0:00–0:15 | **Cover:** who we are and what the game is | Arrush |
+| 0:15–0:35 | **What we built:** the MVP rules, especially "each tile merges once per move" (2 2 2 2 becomes 4 4, not 8) | Rohan |
+| 0:35–1:00 | **How the classes fit together:** the MVC diagram and what changed from our spec | Wyatt |
+| 1:00–1:20 | **Undo and endless mode:** real before/after output of U, and the endless-mode Scanner fix | Matthew |
+| 1:20–2:20 | **Live demo:** `p`, an empty line and `wa` each redraw the same board with an error. A move into a wall adds no tile. A few merges raise the score. U before any move says "Nothing to undo yet", then after a merge U puts the board, score and new tile back. Reaching 2048 live takes too long, so run the JUnit tests (115 passing) and point at the win, endless-mode and undo tests. | Rohan drives, the team narrates |
+| 2:20–2:40 | **Looking back:** what went well, what cost us time, and what we'd change | Wyatt |
+| 2:40–3:00 | **GenAI:** why our tests failed in Eclipse and what the prompts taught us, then questions | Arrush |
 
 ## What went well and what didn't
 
